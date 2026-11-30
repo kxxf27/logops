@@ -1,0 +1,15 @@
+# 严禁提交真实环境变量配置（含随机密码）
+.env
+
+# 严禁提交运行输出产物（保留目录占位文件）
+out/*
+!out/.gitkeep
+
+# 严禁提交大体积原始访问日志（保留目录占位文件和微缩样例）
+data/logs/*.log
+!data/logs/*sample*.log
+
+# 屏蔽常见系统与编辑器临时文件
+.DS_Store
+Thumbs.db
+*.swp
