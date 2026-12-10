@@ -1,0 +1,24 @@
+services:
+  web:
+    build: .
+    image: logops-web:1.0
+    env_file: .env
+    ports:
+      - "${WEB_PORT}:8080"
+    volumes:
+      # 日志目录绝对不能加 :ro，且宿主机 data/logs 必须有写权限
+      - ./data/logs:/var/log/nginx
+      # 报告目录保留 ro 只读挂载（满足课程要求）
+      - ./out:/usr/share/nginx/html/report:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
