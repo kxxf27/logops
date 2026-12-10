@@ -1,0 +1,23 @@
+services:
+  web:
+    build: .
+    image: logops-web:1.0
+    env_file: .env
+    ports:
+      - "${WEB_PORT}:8080"
+    volumes:
+      # 按照组长要求，恢复日志目录 :ro 只读挂载（Nginx 日志已改为输出到控制台）
+      - ./data/logs:/var/log/nginx:ro
+      # 报告目录保留 :ro 只读挂载
+      - ./out:/usr/share/nginx/html/report:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
