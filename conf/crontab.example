@@ -1,0 +1,29 @@
+# =====================================================================
+# logops 定时任务模板（P5 主责，置于 conf/crontab.example）
+#
+# 使用方法：
+#   1) 把下面的 /opt/logops 全部替换为本机项目根目录的【绝对路径】
+#      （进入项目根目录执行 pwd 即可获得，例如 /home/student/logops）
+#   2) 确保 out/ 目录存在且当前用户可写：mkdir -p /opt/logops/out
+#   3) 执行 crontab -e，把下面三行 PATH/SHELL 与两条任务原样粘贴进去并保存
+#   4) 用 crontab -l 核对已生效；等待到点或临时改成 * * * * * 验证
+#
+# 为什么必须这样写（cron 排错三要点）：
+#   - cron 的环境变量极简，默认 PATH 往往只有 /usr/bin:/bin，
+#     docker 通常装在 /usr/bin，但 awk/sort 等在各发行版路径不一，故显式声明 PATH。
+#   - cron 执行时的工作目录是用户家目录，不是项目目录，
+#     因此必须先 cd 到项目根目录，否则 .env、data/logs、out 全部找不到。
+#   - cron 不会把输出送到终端，必须显式 >> 重定向，
+#     否则报错信息直接丢失，出现「静默失败」最难排查。
+# =====================================================================
+
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+SHELL=/bin/bash
+MAILTO=""
+
+# 每天 02:00 生成前一天的访问统计报告
+# --log 必须显式传入绝对路径：analyze.sh 自身不会读取 .env 的 LOG_FILE 兜底
+0 2 * * * cd /opt/logops && /bin/bash /opt/logops/analyze.sh --log /opt/logops/data/logs/access.log --out /opt/logops/out >> /opt/logops/out/cron.log 2>&1
+
+# 每 15 分钟巡检一次磁盘 / 内存 / web 容器，异常时写 out/alert.log 并返回退出码 1
+*/15 * * * * cd /opt/logops && /bin/bash /opt/logops/check.sh >> /opt/logops/out/cron.log 2>&1
