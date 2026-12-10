@@ -6,9 +6,9 @@ services:
     ports:
       - "${WEB_PORT}:8080"
     volumes:
-      # 日志目录绝对不能加 :ro，且宿主机 data/logs 必须有写权限
-      - ./data/logs:/var/log/nginx
-      # 报告目录保留 ro 只读挂载（满足课程要求）
+      # 按照组长要求，恢复日志目录 :ro 只读挂载（Nginx 日志已改为输出到控制台）
+      - ./data/logs:/var/log/nginx:ro
+      # 报告目录保留 :ro 只读挂载
       - ./out:/usr/share/nginx/html/report:ro
     restart: unless-stopped
     healthcheck:
@@ -21,4 +21,3 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
-
