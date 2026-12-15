@@ -62,10 +62,12 @@ usage() {
 用法: ./init.sh [选项]
 
 说明:
-  logops 环境初始化。依次完成三件事：
+  logops 环境初始化。依次完成四件事：
     1) 检查必备命令 bash、docker（含 compose v2）、awk、sed、grep；
     2) 创建 data/logs、out、conf 三个标准目录；
-    3) 由 .env.example 生成 .env，并写入 16 位随机 ADMIN_TOKEN。
+    3) 由 .env.example 生成 .env，并写入 16 位随机 ADMIN_TOKEN；
+    4) 若 .env 的 LOG_FILE 指向的文件不存在，从 data/logs/sample_access.log
+       复制一份（1000 行，仅演示用；正式验收请替换为 10 万行日志）。
   可重复执行：.env 已存在且未指定 --force 时只提示跳过，绝不覆盖。
 
 选项:
@@ -241,6 +243,101 @@ read_env_token() {
 }
 
 # ---------------------------------------------------------------------------
+# 从 .env 读取单个变量（纯 Bash，不 source；兼容 CRLF、空白与成对引号）
+# ---------------------------------------------------------------------------
+read_env_value() {
+  local key="$1"
+  local line
+  local rest
+  local value
+  local first_char
+  local last_char
+
+  [ -f "$ENV_FILE" ] || return 1
+
+  while IFS= read -r line || [ -n "$line" ]; do
+    line="${line%$'\r'}"
+    line="${line#"${line%%[![:space:]]*}"}"
+
+    case "$line" in
+      ''|\#*) continue ;;
+      "$key"*)
+        rest="${line#"$key"}"
+        rest="${rest#"${rest%%[![:space:]]*}"}"
+        case "$rest" in
+          =*) value="${rest#=}" ;;
+          *)  continue ;;
+        esac
+        ;;
+      *)
+        continue
+        ;;
+    esac
+
+    value="${value#"${value%%[![:space:]]*}"}"
+    value="${value%"${value##*[![:space:]]}"}"
+
+    if [ "${#value}" -ge 2 ]; then
+      first_char="${value:0:1}"
+      last_char="${value: -1}"
+      if { [ "$first_char" = '"' ] && [ "$last_char" = '"' ]; } \
+        || { [ "$first_char" = "'" ] && [ "$last_char" = "'" ]; }; then
+        value="${value:1:${#value}-2}"
+      fi
+    fi
+
+    printf '%s' "$value"
+    return 0
+  done < "$ENV_FILE"
+
+  return 1
+}
+
+# ---------------------------------------------------------------------------
+# 样例日志兜底：.env 的 LOG_FILE 不存在时，从 1000 行样例复制一份
+#   只复制、不覆盖：已有日志原样保留；--force 只重置 .env，不动日志
+#   样例缺失时只告警，不算初始化失败
+# ---------------------------------------------------------------------------
+ensure_sample_log() {
+  local log_path
+  local sample_file
+
+  sample_file="data/logs/sample_access.log"
+  log_path="$(read_env_value LOG_FILE || true)"
+
+  if [ -z "$log_path" ]; then
+    log_warn "$ENV_FILE 中没有 LOG_FILE，跳过样例日志兜底"
+    return 0
+  fi
+
+  if [ -f "$log_path" ]; then
+    log_info "日志文件已存在，保留不动：$log_path"
+    return 0
+  fi
+
+  if [ ! -f "$sample_file" ]; then
+    log_warn "未找到样例日志 $sample_file，跳过自动复制（请手动放入 $log_path）"
+    return 0
+  fi
+
+  case "$log_path" in
+    */*)
+      if ! mkdir -p "${log_path%/*}" 2>/dev/null; then
+        log_warn "无法创建日志目录：${log_path%/*}"
+        return 0
+      fi
+      ;;
+  esac
+
+  if ! cp "$sample_file" "$log_path" 2>/dev/null; then
+    log_warn "复制样例日志失败：$log_path（可手动执行 cp $sample_file $log_path）"
+    return 0
+  fi
+
+  log_warn "未找到 $log_path，已从 $sample_file 复制一份（1000 行，仅演示用；正式验收请替换为 10 万行日志）"
+}
+
+# ---------------------------------------------------------------------------
 # 生成 .env：幂等判定只看“文件是否存在 + 是否传 --force”
 # ---------------------------------------------------------------------------
 ensure_env() {
@@ -344,6 +441,7 @@ main() {
   check_tools
   create_dirs
   ensure_env
+  ensure_sample_log
 
   log_info "初始化完成：标准目录与 $ENV_FILE 均已就绪。"
 
