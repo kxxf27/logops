@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/36444559/README.md)
+[Uploading README.md…]()
 # logops
 
 一键交付的 Nginx 访问日志分析服务。
@@ -409,14 +409,23 @@ http://localhost:8080/report/report.md
 
 ## 分工与贡献
 
-| 角色 | 姓名 | 学号 | 主责模块 | 主要交付 |
-|---|---|---|---|---|
-| P1 | 敬铭浩 | 202421090439 | 架构与集成 | 仓库骨架、`.env.example`、`.gitignore`、三取舍讲稿、主干合并 |
-| P2 | 孙佳渲 | 202421090126 | 脚本开发 A | `init.sh`、`deploy.sh` |
-| P3 | 黄凌曦 | 202421130231 | 脚本开发 B | `analyze.sh`、核对表脚本结果列 |
-| P4 | 柯智真 | 202421090451 | 容器与镜像 | `Dockerfile`、`compose.yml`、`conf/nginx.conf` |
-| P5 | 于琪函 | 202421090449 | 数据与巡检 | 样例/正式日志与基准表、`check.sh`、`conf/crontab.example` |
-| P6 | 许芙薄 | 202421090368 | 测试与文档 | `README.md`、验收记录、8 章节报告、演示与答辩材料 |
+| 角色 | 姓名 | 学号 | 主责模块 |
+|---|---|---|---|
+| P1 | 敬铭浩 | 202421090439 | 架构与集成 |
+| P2 | 孙佳渲 | 202421090126 | 脚本开发 A |
+| P3 | 黄凌曦 | 202421130231 | 脚本开发 B |
+| P4 | 柯智真 | 202421090451 | 容器与镜像 |
+| P5 | 于琪函 | 202421090449 | 数据与巡检 |
+| P6 | 许芙薄 | 202421090368 | 测试与文档 |
+
+各人主要交付：
+
+- **P1**：仓库骨架、`.env.example`、`.gitignore`、三取舍讲稿、主干合并
+- **P2**：`init.sh`、`deploy.sh`
+- **P3**：`analyze.sh`、核对表脚本结果列
+- **P4**：`Dockerfile`、`compose.yml`、`conf/nginx.conf`
+- **P5**：样例/正式日志与基准表、`check.sh`、`conf/crontab.example`
+- **P6**：`README.md`、验收记录、8 章节报告、演示与答辩材料
 
 ## 许可与致谢
 
